@@ -71,6 +71,33 @@ export const projects: Project[] = [
     ],
   },
   {
+    slug: "flux",
+    name: "flux",
+    title: "flux: An LLM Inference Engine in Plain PyTorch",
+    year: "2026",
+    summary:
+      "An LLM inference server built from scratch: paged KV cache, continuous batching, prefix caching, a compiled forward pass and speculative decoding behind an OpenAI-style API.",
+    tags: ["Python", "PyTorch", "LLM inference", "FlashInfer"],
+    links: [
+      { label: "github", href: "https://github.com/kartikg-gk/flux-inferenceengine" },
+    ],
+    image: { src: `${import.meta.env.BASE_URL}img/flux-engine-step.png`, alt: "What happens inside one flux engine step" },
+    what: "flux serves many requests at once on one GPU. Every change was kept only if it held up in a benchmark on a free Colab T4. On Qwen2.5-1.5B it goes from 30 to 1,227 output tokens per second, above vLLM's peak on the same GPU, and its outputs match Hugging Face token for token.",
+    how: [
+      "Continuous batching: a freed slot is refilled on the next step, and new prompts prefill in chunks alongside running decodes.",
+      "KV memory is paged in 16-token blocks from one pool. Full blocks are hashed, so a repeated system prompt is never recomputed.",
+      "Attention runs on FlashInfer's paged kernels, or a native PyTorch path where FlashInfer is unavailable.",
+      "Paged attention is registered as a custom op so torch.compile builds one graph instead of breaking at every layer: decode step 46 to 20 ms.",
+      "Under memory pressure, preempted requests swap their KV to CPU or are recomputed later.",
+      "N-gram or draft-model speculative decoding, and an OpenAI-style streaming API on FastAPI.",
+    ],
+    stats: [
+      { value: "1,227", label: "output tok/s on a T4 (vLLM peak: 1,002)" },
+      { value: "170 ms", label: "median first token at 8 req/s (vLLM: 400)" },
+      { value: "100%", label: "requests on target at 8 req/s (vLLM: 51.5%)" },
+    ],
+  },
+  {
     slug: "rlmagent",
     name: "rlmagent",
     title: "rlmagent: A Coding Agent That Edits Its Own Playbook",
